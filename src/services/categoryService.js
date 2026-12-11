@@ -3,11 +3,13 @@ import {
   DEFAULT_EXPENSE_CATEGORIES,
   DEFAULT_INCOME_CATEGORIES,
 } from '../data/seedData';
+import { addDemoCategory, DEMO_USER_ID, getDemoCategories, removeDemoCategory } from './demoStorage';
 
 const pendingCategoryQueries = new Map();
 
 export const categoryService = {
   getAll(userId) {
+    if (userId === DEMO_USER_ID) return Promise.resolve(getDemoCategories());
     if (pendingCategoryQueries.has(userId)) return pendingCategoryQueries.get(userId);
     const request = (async () => {
     const { data, error } = await supabase
@@ -43,6 +45,17 @@ export const categoryService = {
   async addCategory(name, kind, userId) {
     pendingCategoryQueries.delete(userId);
     if (!name?.trim()) return { success: false, error: 'Name is required' };
+    if (userId === DEMO_USER_ID) {
+      try {
+        return addDemoCategory(name.trim(), kind)
+          ? { success: true }
+          : { success: false, error: 'Category already exists' };
+      } catch (err) {
+        console.error('Failed to add demo category:', err);
+        return { success: false, error: 'Unable to save the category in this browser.' };
+      }
+    }
+
     try {
       const trimmed = name.trim();
       const { error } = await supabase.from('categories').insert({
@@ -77,6 +90,16 @@ export const categoryService = {
     const defaults = kind === 'expense' ? DEFAULT_EXPENSE_CATEGORIES : DEFAULT_INCOME_CATEGORIES;
     if (defaults.includes(name)) {
       return { success: false, error: 'Default categories cannot be removed.' };
+    }
+
+    if (userId === DEMO_USER_ID) {
+      try {
+        removeDemoCategory(name, kind);
+        return { success: true };
+      } catch (err) {
+        console.error('Failed to remove demo category:', err);
+        return { success: false, error: 'Unable to remove the category from this browser.' };
+      }
     }
 
     try {

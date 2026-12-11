@@ -8,6 +8,7 @@ import QuickAddButton from './components/QuickAddButton';
 import { useTransactions } from './hooks/useTransactions';
 import { categoryService } from './services/categoryService';
 import { supabase } from './lib/supabase';
+import { DEMO_USER_EMAIL, DEMO_USER_ID } from './services/demoStorage';
 
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 const LentPage = lazy(() => import('./pages/LentPage'));
@@ -16,6 +17,7 @@ const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const EMPTY_CATEGORIES = { expense: [], income: [] };
+const DEMO_MODE = false;
 
 function isPasswordRecoveryRedirect() {
   const searchParams = new URLSearchParams(window.location.search);
@@ -24,11 +26,17 @@ function isPasswordRecoveryRedirect() {
 }
 
 export default function App() {
-  const [session, setSession] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [authError, setAuthError] = useState('');
-  const [passwordRecovery, setPasswordRecovery] = useState(isPasswordRecoveryRedirect);
-  const [showIntro, setShowIntro] = useState(() => !isPasswordRecoveryRedirect());
+  const [session, setSession] = useState(() => (
+    DEMO_MODE ? { user: { id: DEMO_USER_ID, email: DEMO_USER_EMAIL } } : null
+  ));
+  const [authLoading, setAuthLoading] = useState(!DEMO_MODE && Boolean(supabase));
+  const [authError, setAuthError] = useState(() => (
+    !DEMO_MODE && !supabase
+      ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.'
+      : ''
+  ));
+  const [passwordRecovery, setPasswordRecovery] = useState(() => !DEMO_MODE && isPasswordRecoveryRedirect());
+  const [showIntro, setShowIntro] = useState(() => !DEMO_MODE && Boolean(supabase) && !isPasswordRecoveryRedirect());
   const [activePage, setActivePage] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -37,6 +45,9 @@ export default function App() {
   const categoryVersionRef = useRef(0);
 
   useEffect(() => {
+    if (DEMO_MODE) return undefined;
+    if (!supabase) return undefined;
+
     let mounted = true;
     let authEventReceived = false;
 
@@ -148,6 +159,7 @@ export default function App() {
   async function signOut() {
     setSignOutError('');
     try {
+      if (!supabase) throw new Error('Supabase is not configured.');
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     } catch (error) {
@@ -189,13 +201,20 @@ export default function App() {
           <span className="font-bold text-slate-800 text-base">Money Tracker</span>
         </header>
 
-        <div className="bg-white border-b border-slate-100 px-4 sm:px-6 lg:px-8 py-2 flex justify-end items-center gap-3">
+        <div className={`bg-white border-b border-slate-100 px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-3 ${DEMO_MODE ? 'justify-between' : 'justify-end'}`}>
+          {DEMO_MODE && (
+            <span className="text-xs text-amber-700">
+              Demo mode: changes are saved only in this browser.
+            </span>
+          )}
           <span className="text-xs text-slate-500 flex items-center gap-1.5">
             <User size={14} /> {user.email}
           </span>
-          <button onClick={signOut} className="text-xs font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1.5">
-            <LogOut size={14} /> Sign out
-          </button>
+          {!DEMO_MODE && (
+            <button onClick={signOut} className="text-xs font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1.5">
+              <LogOut size={14} /> Sign out
+            </button>
+          )}
         </div>
         {signOutError && <p role="alert" className="px-4 py-2 text-right text-xs text-red-600">{signOutError}</p>}
 

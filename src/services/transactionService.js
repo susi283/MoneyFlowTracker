@@ -7,6 +7,7 @@ import {
 } from '../utils/finance';
 import { getLentBorrowedLedger, validateLedgerChange } from '../utils/ledger';
 import { fetchAllPages } from '../utils/pagination';
+import { DEMO_USER_ID, getDemoTransactions, saveDemoTransactions } from './demoStorage';
 
 const PERSON_TYPES = ['lent', 'borrowed', 'lent_returned', 'borrowed_repaid'];
 const TRANSACTION_TYPES = ['income', 'expense', ...PERSON_TYPES];
@@ -127,8 +128,27 @@ function toDb(data, userId) {
   };
 }
 
+function getDemoMetricRows() {
+  return getDemoTransactions().map(({ id, type, amount, person, category, date }) => ({
+    id,
+    type,
+    amount: Number(amount),
+    person: person || '',
+    category: category || 'Other',
+    date,
+  }));
+}
+
 export const transactionService = {
   getDashboardData(userId) {
+    if (userId === DEMO_USER_ID) {
+      const transactions = getDemoTransactions().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return Promise.resolve({
+        metricsRows: getDemoMetricRows(),
+        transactions: transactions.slice(0, 10),
+      });
+    }
+
     return dedupeRequest(`dashboard:${userId}`, async () => {
     const [metricRows, recentResult] = await Promise.all([
       getAllMetricRows(userId),
@@ -159,6 +179,24 @@ export const transactionService = {
   },
 
   getMonthlyReports(userId, month, previousMonth) {
+    if (userId === DEMO_USER_ID) {
+      const rows = getDemoTransactions();
+      const buildReport = (selectedMonth) => {
+        const monthRows = rows
+          .filter((row) => row.date.startsWith(selectedMonth))
+          .map(({ type, amount, category }) => ({ type, amount: Number(amount), category: category || 'Other' }));
+        return {
+          ...this.getSummary(monthRows),
+          categoryBreakdown: this.getCategoryBreakdown(monthRows, null),
+          transactionCount: monthRows.length,
+        };
+      };
+      return Promise.resolve({
+        report: buildReport(month),
+        previousReport: buildReport(previousMonth),
+      });
+    }
+
     return dedupeRequest(`reports:${userId}:${month}:${previousMonth}`, async () => {
     const fetchMonth = (selectedMonth) => {
       const start = `${selectedMonth}-01`;
@@ -199,6 +237,23 @@ export const transactionService = {
   },
 
   getHistoryPage(userId, { page, pageSize, type, types, category, month, search }) {
+    if (userId === DEMO_USER_ID) {
+      const safeSearch = search?.trim().toLocaleLowerCase();
+      const filtered = getDemoTransactions()
+        .filter((row) => (types?.length ? types.includes(row.type) : !type || row.type === type))
+        .filter((row) => !category || row.category === category)
+        .filter((row) => !month || row.date.startsWith(month))
+        .filter((row) => !safeSearch || [row.description, row.person, row.category]
+          .some((value) => value?.toLocaleLowerCase().includes(safeSearch))
+          || Number.isFinite(Number(safeSearch)) && Number(row.amount) === Number(safeSearch))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+      const startIndex = (page - 1) * pageSize;
+      return Promise.resolve({
+        transactions: filtered.slice(startIndex, startIndex + pageSize),
+        total: filtered.length,
+      });
+    }
+
     const requestKey = `history:${userId}:${page}:${pageSize}:${type}:${JSON.stringify(types || [])}:${category}:${month}:${search}`;
     return dedupeRequest(requestKey, async () => {
     const startIndex = (page - 1) * pageSize;
@@ -248,6 +303,32 @@ export const transactionService = {
     const errors = validateTransaction(data);
     if (errors.length) return { success: false, errors };
 
+    if (userId === DEMO_USER_ID) {
+      const transactions = getDemoTransactions();
+      if (ledgerGroup(data.type)) {
+        const ledgerValidation = validateLedgerChange(getDemoMetricRows(), data);
+        if (!ledgerValidation.success) return ledgerValidation;
+      }
+      const transaction = {
+        ...data,
+        id: crypto.randomUUID(),
+        amount: Number(data.amount),
+        category: data.category || 'Other',
+        description: data.description?.trim() || '',
+        person: data.person?.trim() || '',
+        paymentMethod: data.paymentMethod || 'Cash',
+        status: data.status || 'completed',
+        createdAt: new Date().toISOString(),
+      };
+      try {
+        saveDemoTransactions([...transactions, transaction]);
+        return { success: true, transaction };
+      } catch (error) {
+        console.error('Failed to save demo transaction:', error);
+        return { success: false, errors: ['Could not save this transaction in your browser.'] };
+      }
+    }
+
     try {
       if (ledgerGroup(data.type)) {
         const ledgerValidation = await validateLedgerBalance(userId, data);
@@ -273,6 +354,22 @@ export const transactionService = {
     const errors = validateTransaction(data);
     if (errors.length) return { success: false, errors };
 
+    if (userId === DEMO_USER_ID) {
+      const transactions = getDemoTransactions();
+      const existing = transactions.find((transaction) => transaction.id === id);
+      if (!existing) return { success: false, errors: ['Transaction was not found.'] };
+      const candidate = { ...existing, ...data, id, amount: Number(data.amount) };
+      const ledgerValidation = validateLedgerChange(getDemoMetricRows(), candidate, id);
+      if (!ledgerValidation.success) return ledgerValidation;
+      try {
+        saveDemoTransactions(transactions.map((transaction) => transaction.id === id ? candidate : transaction));
+        return { success: true, transaction: candidate };
+      } catch (error) {
+        console.error('Failed to update demo transaction:', error);
+        return { success: false, errors: ['Could not update this transaction in your browser.'] };
+      }
+    }
+
     try {
       const ledgerValidation = await validateLedgerBalance(userId, data, id);
       if (!ledgerValidation.success) return ledgerValidation;
@@ -295,6 +392,21 @@ export const transactionService = {
 
   async delete(userId, id) {
     invalidateRequest(`dashboard:${userId}`);
+    if (userId === DEMO_USER_ID) {
+      const transactions = getDemoTransactions();
+      const existing = transactions.find((transaction) => transaction.id === id);
+      if (!existing) return { success: false, errors: ['Transaction was not found.'] };
+      const ledgerValidation = validateLedgerChange(getDemoMetricRows(), null, id);
+      if (!ledgerValidation.success) return ledgerValidation;
+      try {
+        saveDemoTransactions(transactions.filter((transaction) => transaction.id !== id));
+        return { success: true };
+      } catch (error) {
+        console.error('Failed to delete demo transaction:', error);
+        return { success: false, errors: ['Could not delete this transaction from your browser.'] };
+      }
+    }
+
     try {
       const ledgerValidation = await validateLedgerBalance(userId, null, id);
       if (!ledgerValidation.success) return ledgerValidation;
@@ -318,6 +430,12 @@ export const transactionService = {
 
   async clearAll(userId) {
     invalidateRequest(`dashboard:${userId}`);
+    if (userId === DEMO_USER_ID) {
+      saveDemoTransactions([]);
+      invalidateUserQueries(userId);
+      return { success: true };
+    }
+
     const { error } = await supabase
       .from('transactions')
       .delete()

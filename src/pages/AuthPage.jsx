@@ -2,6 +2,14 @@ import React, { useState } from 'react';
 import { Mail, Lock, LogIn, UserPlus, Loader2, Eye, EyeOff, ArrowRight, KeyRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
+function getAuthErrorMessage(error, fallback = 'Authentication failed.') {
+  const message = typeof error?.message === 'string' ? error.message : '';
+  if (error?.name === 'TypeError' || message.toLowerCase() === 'failed to fetch') {
+    return 'Unable to reach the sign-in service. Check your internet connection and verify VITE_SUPABASE_URL points to an active Supabase project.';
+  }
+  return message || fallback;
+}
+
 export default function AuthPage({ initialMode = 'login', initialError = '', onRecoveryComplete }) {
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
@@ -27,6 +35,11 @@ export default function AuthPage({ initialMode = 'login', initialError = '', onR
 
     if (mode === 'reset' && password !== confirmPassword) {
       setError('Passwords do not match.');
+      return;
+    }
+
+    if (!supabase) {
+      setError('Sign-in is unavailable until Supabase is configured.');
       return;
     }
 
@@ -67,7 +80,7 @@ export default function AuthPage({ initialMode = 'login', initialError = '', onR
         if (signInError) throw signInError;
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed.');
+      setError(getAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -76,6 +89,10 @@ export default function AuthPage({ initialMode = 'login', initialError = '', onR
   async function handleGoogleSignIn() {
     setError('');
     setMessage('');
+    if (!supabase) {
+      setError('Sign-in is unavailable until Supabase is configured.');
+      return;
+    }
     setGoogleLoading(true);
 
     try {
@@ -86,7 +103,7 @@ export default function AuthPage({ initialMode = 'login', initialError = '', onR
 
       if (oauthError) throw oauthError;
     } catch (err) {
-      setError(err.message || 'Google sign in is not available yet.');
+      setError(getAuthErrorMessage(err, 'Google sign in is not available yet.'));
       setGoogleLoading(false);
     }
   }

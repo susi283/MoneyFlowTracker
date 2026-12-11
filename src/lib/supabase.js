@@ -14,17 +14,12 @@ function getJwtRole(key) {
   }
 }
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error(
-    'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the deployment environment or .env.local.'
-  );
-}
-
-if (supabasePublishableKey.startsWith('sb_secret_') || getJwtRole(supabasePublishableKey) === 'service_role') {
+if (supabasePublishableKey && (
+  supabasePublishableKey.startsWith('sb_secret_') || getJwtRole(supabasePublishableKey) === 'service_role'
+)) {
   throw new Error('A Supabase secret/service-role key cannot be used in the browser. Configure a publishable or anon key instead.');
 }
 
-export const supabase = createClient(
-  supabaseUrl || '',
-  supabasePublishableKey || ''
-);
+export const supabase = supabaseUrl && supabasePublishableKey
+  ? createClient(supabaseUrl, supabasePublishableKey)
+  : null;

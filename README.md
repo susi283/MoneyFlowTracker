@@ -6,7 +6,7 @@ MoneyFlowTracker is a React and Vite personal finance tracker. It supports email
 
 - Node.js 22 or later
 - npm
-- A Supabase project configured for the app
+- A Supabase project, if using the sign-in flow
 
 ## Local development
 
@@ -16,22 +16,20 @@ MoneyFlowTracker is a React and Vite personal finance tracker. It supports email
    npm ci
    ```
 
-2. Copy `.env.example` to `.env.local` and set:
-
-   ```dotenv
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
-   ```
-
-   The publishable key (or legacy `anon` key) is intended for browser use. Never put a Supabase `service_role` or secret key in a `VITE_` variable, source file, or client bundle.
-
-3. In Supabase Auth, configure the site URL and allowed redirect URLs for the local app (normally `http://localhost:5173`) and each deployed app origin. Configure Google as an Auth provider and add the OAuth callback URL shown by Supabase to the Google OAuth client.
-
-4. Start the development server:
+2. Start the development server:
 
    ```sh
    npm run dev
    ```
+
+The app currently opens directly in local demo mode (`DEMO_MODE` in `src/App.jsx`). No Supabase setup is needed in this mode. Sample transactions and edits are stored only in the current browser and are not synced to an account. To restore authentication, set `DEMO_MODE` to `false`, then configure `.env.local`:
+
+```dotenv
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```
+
+The publishable key (or legacy `anon` key) is intended for browser use. Never put a Supabase `service_role` or secret key in a `VITE_` variable, source file, or client bundle. In Supabase Auth, configure the site URL and allowed redirect URLs for the local app (normally `http://localhost:5173`) and each deployed app origin. Configure Google as an Auth provider and add the OAuth callback URL shown by Supabase to the Google OAuth client.
 
 ## Scripts
 
