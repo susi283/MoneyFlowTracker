@@ -29,7 +29,7 @@ const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const EMPTY_CATEGORIES = { expense: [], income: [] };
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 
 function isPasswordRecoveryRedirect() {
   const searchParams = new URLSearchParams(window.location.search);
