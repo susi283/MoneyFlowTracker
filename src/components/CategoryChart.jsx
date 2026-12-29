@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { formatCurrency } from '../utils/helpers';
 
-const COLORS = ['#7c5cff', '#a78bfa', '#c4b5fd', '#ff6f91', '#0f9f7a', '#60a5fa'];
+const COLORS = ['var(--primary)', 'var(--accent)', '#68736B', '#D65F5F', '#21865A', '#8FAE78'];
 
 export default function CategoryChart({ data, title }) {
   const [selected, setSelected] = useState(null);
@@ -31,7 +31,7 @@ export default function CategoryChart({ data, title }) {
       <div className="flex flex-col items-center">
         <div className="relative w-[220px] h-[220px]">
           <svg viewBox="0 0 220 220" className="w-full h-full -rotate-90" role="img" aria-label="Expense categories donut chart">
-            <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="34" />
+            <circle cx="110" cy="110" r="78" fill="none" stroke="var(--track)" strokeWidth="34" />
             {data.map((item, index) => {
               const pct = total > 0 ? (item.amount / total) * 100 : 0;
               const dashOffset = data
@@ -89,7 +89,7 @@ export default function CategoryChart({ data, title }) {
               type="button"
               onClick={() => setSelected(selected === index ? null : index)}
               className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition-colors ${
-                selected === index ? 'bg-white/[0.12]' : 'hover:bg-white/[0.06]'
+                selected === index ? 'bg-brand-soft' : 'hover:bg-surface-track'
               }`}
             >
               <span className="flex items-center gap-2 min-w-0">

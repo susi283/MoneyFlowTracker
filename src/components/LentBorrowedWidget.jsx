@@ -9,7 +9,7 @@ function StatusBadge({ status }) {
     completed: 'bg-income-soft text-income',
   };
   return (
-    <span className={`badge ${map[status] || 'bg-white/[0.08] text-ink-muted'}`}>
+    <span className={`badge ${map[status] || 'bg-surface-track text-ink-muted'}`}>
       {status ? status.charAt(0).toUpperCase() + status.slice(1) : ''}
     </span>
   );
@@ -22,7 +22,7 @@ function LentPersonCard({ item, onMarkComplete, onRecordPartial, busy }) {
   const isCompleted = status === 'completed';
 
   return (
-    <div className={`border-l-4 ${isCompleted ? 'border-income' : 'border-expense'} bg-white/[0.06] rounded-xl p-4 shadow-sm`}>
+    <div className={`border-l-4 ${isCompleted ? 'border-income' : 'border-expense'} bg-surface-track/50 rounded-xl p-4 border border-surface-line`}>
       <div className="flex items-start justify-between mb-2 gap-2">
         <div>
           <p className="font-bold text-ink text-base">{person}</p>
@@ -53,7 +53,7 @@ function LentPersonCard({ item, onMarkComplete, onRecordPartial, busy }) {
           <button
             onClick={() => onMarkComplete(person, remaining, 'lent_returned')}
             disabled={busy}
-            className="flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-[var(--on-primary)] text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
           >
             <CheckCircle2 size={14} />
             Mark Fully Returned
@@ -62,7 +62,7 @@ function LentPersonCard({ item, onMarkComplete, onRecordPartial, busy }) {
           <button
             onClick={() => onRecordPartial(person, 'lent_returned')}
             disabled={busy}
-            className="flex items-center gap-1.5 bg-white/[0.08] hover:bg-surface-line text-ink text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 bg-surface-card hover:bg-surface-track text-ink text-xs font-semibold px-3 py-2 rounded-lg border border-surface-line transition-colors"
           >
             <Plus size={14} />
             Partial Return
@@ -86,7 +86,7 @@ function BorrowedPersonCard({ item, onMarkComplete, onRecordPartial, busy }) {
   const isCompleted = status === 'completed';
 
   return (
-    <div className={`border-l-4 ${isCompleted ? 'border-income' : 'border-brand'} bg-white/[0.06] rounded-xl p-4 shadow-sm`}>
+    <div className={`border-l-4 ${isCompleted ? 'border-income' : 'border-brand'} bg-surface-track/50 rounded-xl p-4 border border-surface-line`}>
       <div className="flex items-start justify-between mb-2 gap-2">
         <div>
           <p className="font-bold text-ink text-base">{person}</p>
@@ -116,7 +116,7 @@ function BorrowedPersonCard({ item, onMarkComplete, onRecordPartial, busy }) {
           <button
             onClick={() => onMarkComplete(person, remaining, 'borrowed_repaid')}
             disabled={busy}
-            className="flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-[var(--on-primary)] text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
           >
             <CheckCircle2 size={14} />
             Mark Fully Repaid
@@ -124,7 +124,7 @@ function BorrowedPersonCard({ item, onMarkComplete, onRecordPartial, busy }) {
           <button
             onClick={() => onRecordPartial(person, 'borrowed_repaid')}
             disabled={busy}
-            className="flex items-center gap-1.5 bg-white/[0.08] hover:bg-surface-line text-ink text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 bg-surface-card hover:bg-surface-track text-ink text-xs font-semibold px-3 py-2 rounded-lg border border-surface-line transition-colors"
           >
             <Plus size={14} />
             Partial Repayment
@@ -163,8 +163,8 @@ function PartialModal({ person, type, remaining, onConfirm, onClose, busy }) {
   const label = type === 'lent_returned' ? 'amount returned by' : 'amount repaid to';
 
   return (
-    <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white/[0.06] rounded-2xl p-6 shadow-xl max-w-sm w-full">
+    <div className="fixed inset-0 bg-[var(--overlay)] z-50 flex items-center justify-center p-4">
+      <div className="bg-surface-card border border-surface-line rounded-2xl p-6 shadow-2xl max-w-sm w-full">
         <h3 className="text-lg font-bold text-ink mb-1">Record Partial Amount</h3>
         <p className="text-sm text-ink-muted mb-4">
           Enter the {label} <strong>{person}</strong>:

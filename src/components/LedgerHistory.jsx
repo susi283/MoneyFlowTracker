@@ -70,7 +70,7 @@ export default function LedgerHistory({ userId, types, revision, title }) {
           ))}
         </div>
       )}
-      <div className="mt-3 flex items-center justify-between border-t border-white/[0.12] pt-3">
+      <div className="mt-3 flex items-center justify-between border-t border-surface-line pt-3">
         <span className="text-xs text-ink-muted">Page {page} of {pageCount}</span>
         <div className="flex gap-2">
           <button

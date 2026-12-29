@@ -34,7 +34,7 @@ function QuickAddButton({ onAdd, categories, open: controlledOpen, onOpenChange 
       <button
         id="quick-add-btn"
         onClick={() => { setOpen(true); setSuccess(''); setError(''); }}
-        className="hidden lg:flex fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#ff6f91] hover:brightness-110 text-white rounded-full shadow-lg items-center justify-center transition-colors"
+        className="hidden lg:flex fixed bottom-6 right-6 z-40 w-14 h-14 bg-accent hover:brightness-105 text-[var(--sidebar)] rounded-full shadow-lg items-center justify-center transition-colors"
         title="Quick Add Transaction"
         aria-label="Quick add transaction"
       >
@@ -43,10 +43,10 @@ function QuickAddButton({ onAdd, categories, open: controlledOpen, onOpenChange 
 
       {/* Modal */}
       {open && (
-        <div className="fixed inset-0 bg-ink/40 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white/[0.06] w-full max-lg:h-dvh sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] max-lg:max-h-none overflow-y-auto">
+        <div className="fixed inset-0 bg-[var(--overlay)] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-surface-card border border-surface-line w-full max-lg:h-dvh sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] max-lg:max-h-none overflow-y-auto">
             {/* Modal header */}
-            <div className="flex items-center justify-between px-5 py-4 lg:px-6 lg:py-5 border-b border-white/[0.12] sticky top-0 bg-white/[0.06] rounded-t-3xl sm:rounded-t-2xl z-10">
+            <div className="flex items-center justify-between px-5 py-4 lg:px-6 lg:py-5 border-b border-surface-line sticky top-0 bg-surface-card rounded-t-3xl sm:rounded-t-2xl z-10">
               <div>
                 <h2 className="text-lg font-bold text-ink">New transaction</h2>
                 <p className="hidden lg:block text-xs text-ink-muted mt-0.5">Quick manual entry</p>

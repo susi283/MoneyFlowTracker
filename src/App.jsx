@@ -12,6 +12,8 @@ import {
   X,
   ListChecks,
   Wallet,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import AuthPage from './pages/AuthPage';
@@ -21,6 +23,7 @@ import { useTransactions } from './hooks/useTransactions';
 import { categoryService } from './services/categoryService';
 import { supabase } from './lib/supabase';
 import { DEMO_USER_EMAIL, DEMO_USER_ID } from './services/demoStorage';
+import { applyTheme, getInitialTheme } from './theme';
 
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 const LentPage = lazy(() => import('./pages/LentPage'));
@@ -38,6 +41,7 @@ function isPasswordRecoveryRedirect() {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState(getInitialTheme);
   const [session, setSession] = useState(() => (
     DEMO_MODE ? { user: { id: DEMO_USER_ID, email: DEMO_USER_EMAIL } } : null
   ));
@@ -58,6 +62,13 @@ export default function App() {
     day: 'numeric',
     month: 'long',
   }));
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((current) => applyTheme(current === 'dark' ? 'light' : 'dark'));
+  }
   const [signOutError, setSignOutError] = useState('');
   const [categoryState, setCategoryState] = useState({ userId: null, categories: EMPTY_CATEGORIES });
   const [categoryErrorState, setCategoryErrorState] = useState({ userId: null, message: '' });
@@ -229,7 +240,7 @@ export default function App() {
       case 'categories':
         return <CategoriesPage key={userId} userId={userId} categories={categories} loadError={categoryError} onCategoriesChange={refreshCategories} />;
       case 'settings':
-        return <SettingsPage onResetData={resetTransactions} />;
+        return <SettingsPage onResetData={resetTransactions} theme={theme} onToggleTheme={toggleTheme} />;
       default:
         return null;
     }
@@ -253,9 +264,9 @@ export default function App() {
   ];
 
   return (
-    <div className="h-screen overflow-hidden bg-surface-bg text-white">
+    <div className="app-shell h-screen overflow-hidden bg-surface-bg text-ink">
       <div className="h-full flex flex-col min-w-0 overflow-hidden">
-        <header className="lg:hidden flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),12px)] pb-3 bg-surface-bg">
+        <header className="app-mobile-header lg:hidden flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),12px)] pb-3">
           <div>
             <p className="text-xs text-ink-muted">{mobileDate}</p>
             <h1 className="text-xl font-bold text-ink mt-0.5">Money Tracker</h1>
@@ -269,20 +280,20 @@ export default function App() {
           </button>
         </header>
 
-        <header className="hidden lg:flex items-center justify-between gap-5 px-8 pt-5 pb-3">
+        <header className="app-desktop-header hidden lg:flex items-center justify-between gap-5 px-8 h-[76px]">
           <button
             type="button"
             onClick={() => setActivePage('dashboard')}
             className="flex items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <span className="w-10 h-10 rounded-2xl bg-brand/90 flex items-center justify-center shadow-lg shadow-brand/20">
-              <Wallet size={20} />
+            <span className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center">
+              <Wallet size={20} className="text-[var(--sidebar)]" />
             </span>
-            <span className="font-bold text-lg">Money Tracker</span>
+            <span className="font-bold text-lg text-white">Money Tracker</span>
           </button>
 
           <nav
-            className="flex items-center gap-1 rounded-full border border-white/[0.12] bg-white/[0.06] p-1.5 backdrop-blur-xl"
+            className="app-desktop-nav flex items-center gap-1 rounded-full border p-1.5"
             aria-label="Primary navigation"
           >
             {desktopNav.map(({ id, label, icon: Icon }) => {
@@ -294,8 +305,8 @@ export default function App() {
                   onClick={() => setActivePage(id)}
                   className={`relative h-10 rounded-full flex items-center justify-center gap-2 px-3 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     active
-                      ? 'bg-brand text-white shadow-lg shadow-brand/20 px-4'
-                      : 'text-ink-muted hover:text-white hover:bg-white/[0.08] w-10'
+                      ? 'bg-accent text-[var(--sidebar)] px-4 shadow-sm'
+                      : 'text-[#CBD5C9] hover:text-white hover:bg-white/[0.08] w-10'
                   }`}
                   title={!active ? label : undefined}
                   aria-label={label}
@@ -310,6 +321,15 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             {DEMO_MODE && <span className="text-xs text-ink-muted hidden xl:block">Demo mode</span>}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 rounded-full border border-surface-line bg-surface-card text-ink flex items-center justify-center hover:bg-brand-soft"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
             <span className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] flex items-center justify-center" title={user.email}>
               <User size={17} />
             </span>
@@ -331,7 +351,7 @@ export default function App() {
         </main>
       </div>
 
-      <nav className="lg:hidden fixed bottom-[max(env(safe-area-inset-bottom),12px)] left-3 right-[84px] z-40 h-[68px] rounded-full border border-white/[0.12] bg-[#17142f]/90 backdrop-blur-xl px-2 shadow-2xl" aria-label="Primary navigation">
+      <nav className="app-mobile-nav lg:hidden fixed bottom-[max(env(safe-area-inset-bottom),12px)] left-3 right-[84px] z-40 h-[68px] rounded-full px-2 shadow-2xl" aria-label="Primary navigation">
         <div className="h-full grid grid-cols-4 items-center">
           {mobileTabs.map(({ id, label, icon: Icon }) => {
             const active = activePage === id;
@@ -341,7 +361,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActivePage(id)}
                 className={`h-[52px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                  active ? 'bg-brand text-white font-bold' : 'text-ink-muted'
+                  active ? 'bg-accent text-[var(--sidebar)] font-bold' : 'text-[#CBD5C9]'
                 }`}
                 aria-current={active ? 'page' : undefined}
                 aria-label={label}
@@ -357,16 +377,16 @@ export default function App() {
       <button
         type="button"
         onClick={() => setQuickAddOpen(true)}
-        className="lg:hidden fixed right-3 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 w-[60px] h-[60px] rounded-full bg-[#ff6f91] text-white border-4 border-surface-bg shadow-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="lg:hidden fixed right-3 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 w-[60px] h-[60px] rounded-full bg-accent text-[#202522] border-4 border-surface-bg shadow-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Add transaction"
       >
         <Plus size={28} strokeWidth={2.5} />
       </button>
 
       {accountOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex items-end bg-ink/40" role="dialog" aria-modal="true" aria-label="More menu">
+        <div className="lg:hidden fixed inset-0 z-50 flex items-end bg-[var(--overlay)]" role="dialog" aria-modal="true" aria-label="More menu">
           <button className="absolute inset-0" onClick={closeAccount} aria-label="Close More menu" />
-          <div className="relative w-full rounded-t-[26px] border-t border-white/[0.12] bg-[#17142f]/95 backdrop-blur-2xl p-5 pb-[max(env(safe-area-inset-bottom),24px)] shadow-2xl">
+          <div className="relative w-full rounded-t-[26px] border-t border-surface-line bg-surface-card p-5 pb-[max(env(safe-area-inset-bottom),24px)] shadow-2xl">
             <div className="w-10 h-1 rounded-full bg-surface-line mx-auto mb-5" />
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -379,6 +399,14 @@ export default function App() {
             </div>
             {signOutError && <p role="alert" className="mb-3 text-sm text-expense">{signOutError}</p>}
             <div className="space-y-1">
+              <button
+                onClick={toggleTheme}
+                className="w-full min-h-[52px] px-3 flex items-center gap-3 rounded-xl text-ink hover:bg-surface-bg"
+              >
+                {theme === 'dark' ? <Sun size={20} className="text-brand" /> : <Moon size={20} className="text-brand" />}
+                <span className="flex-1 text-left font-medium">{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+                <span className="text-xs text-ink-muted">{theme === 'dark' ? 'Sun' : 'Moon'}</span>
+              </button>
               {[
                 ['reports', 'Reports', BarChart3],
                 ['categories', 'Categories', Tag],

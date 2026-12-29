@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Trash2, Database, Info } from 'lucide-react';
+import { AlertTriangle, Trash2, Database, Info, Sun, Moon } from 'lucide-react';
 
-export default function SettingsPage({ onResetData }) {
+export default function SettingsPage({ onResetData, theme, onToggleTheme }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,6 +38,38 @@ export default function SettingsPage({ onResetData }) {
           {error}
         </div>
       )}
+
+      <div className="card">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-brand-soft rounded-xl flex items-center justify-center">
+              {theme === 'dark' ? <Moon size={20} className="text-brand" /> : <Sun size={20} className="text-brand" />}
+            </div>
+            <div>
+              <h2 className="section-title">Appearance</h2>
+              <p className="text-sm text-ink-muted mt-0.5">{theme === 'dark' ? 'Dark theme' : 'Light theme'} is active</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={theme === 'dark'}
+            onClick={onToggleTheme}
+            className={`relative w-14 h-8 rounded-full border transition-colors ${
+              theme === 'dark' ? 'bg-brand border-brand' : 'bg-surface-track border-surface-line'
+            }`}
+            aria-label="Toggle dark theme"
+          >
+            <span
+              className={`absolute top-1 w-6 h-6 rounded-full shadow-sm flex items-center justify-center transition-transform ${
+                theme === 'dark' ? 'translate-x-6 bg-surface-bg text-brand' : 'translate-x-1 bg-white text-[#526B38]'
+              }`}
+            >
+              {theme === 'dark' ? <Moon size={13} /> : <Sun size={13} />}
+            </span>
+          </button>
+        </div>
+      </div>
 
       {/* App Info */}
       <div className="card">
@@ -97,8 +129,8 @@ export default function SettingsPage({ onResetData }) {
       </div>
 
       {showConfirm && (
-        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reset-title">
-          <div className="bg-white/[0.06] rounded-2xl p-6 shadow-xl max-w-sm w-full">
+        <div className="fixed inset-0 bg-[var(--overlay)] z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+          <div className="bg-surface-card border border-surface-line rounded-2xl p-6 shadow-2xl max-w-sm w-full">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-expense-soft flex items-center justify-center flex-shrink-0">
                 <AlertTriangle size={20} className="text-expense" />

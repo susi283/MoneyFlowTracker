@@ -44,24 +44,24 @@ export default function SummaryCards({ summary, transactions = [] }) {
   const area = `${line} L ${coordinates.at(-1).x} ${chartHeight} L ${coordinates[0].x} ${chartHeight} Z`;
 
   return (
-    <section className="card relative overflow-hidden min-h-[310px] p-5 lg:p-6">
+    <section className="card relative overflow-hidden min-h-[250px] p-5 lg:p-6">
       <div className="relative z-10">
         <p className="text-sm font-medium text-ink-muted">Current balance</p>
         <p className="text-4xl lg:text-[44px] leading-tight font-bold mt-2 tracking-tight">
           {balanceSign}{formatCurrency(Math.abs(balance))}
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
-          <div className="rounded-full bg-income/90 text-white px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <div className="rounded-full bg-income/90 text-[var(--on-income)] px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
             <TrendingUp size={14} /> Income {formatCurrency(totalIncome)}
           </div>
-          <div className="rounded-full bg-expense/90 text-white px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <div className="rounded-full bg-expense/90 text-[var(--on-expense)] px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
             <TrendingDown size={14} /> Expenses {formatCurrency(totalExpenses)}
           </div>
         </div>
       </div>
 
       <svg
-        className="mt-2 w-full h-[210px]"
+        className="mt-2 w-full h-[150px]"
         viewBox={`0 0 ${chartWidth} ${chartHeight}`}
         role="img"
         aria-label="Balance chart"
@@ -69,8 +69,8 @@ export default function SummaryCards({ summary, transactions = [] }) {
       >
         <defs>
           <linearGradient id="auroraBalance" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7c5cff" stopOpacity=".38" />
-            <stop offset="100%" stopColor="#7c5cff" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity=".38" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
           </linearGradient>
           <filter id="auroraGlow">
             <feGaussianBlur stdDeviation="3" result="blur" />
@@ -78,11 +78,11 @@ export default function SummaryCards({ summary, transactions = [] }) {
           </filter>
         </defs>
         <path d={area} fill="url(#auroraBalance)" />
-        <path d={line} fill="none" stroke="#8d78ff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" filter="url(#auroraGlow)" />
+        <path d={line} fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" filter="url(#auroraGlow)" />
         {coordinates.map((point, index) => (
           <g key={`${point.date}-${index}`}>
-            <circle cx={point.x} cy={point.y} r="9" fill="#7c5cff" opacity=".16" />
-            <circle cx={point.x} cy={point.y} r="4" fill="#ffffff" stroke="#7c5cff" strokeWidth="3" />
+            <circle cx={point.x} cy={point.y} r="9" fill="var(--accent)" opacity=".16" />
+            <circle cx={point.x} cy={point.y} r="4" fill="var(--card)" stroke="var(--accent)" strokeWidth="3" />
             <title>{`${point.date ? `${point.date}: ` : ''}${formatCurrency(point.value)}`}</title>
           </g>
         ))}

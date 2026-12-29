@@ -239,7 +239,7 @@ export default function TransactionsPage({
 
       {/* Transaction List */}
       <div className="card p-0 overflow-hidden">
-        <div className="px-5 py-4 border-b border-white/[0.12] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-surface-line flex items-center justify-between">
           <p className="text-sm font-semibold text-ink-muted">
             {total} transaction{total !== 1 ? 's' : ''} found
           </p>
@@ -327,9 +327,9 @@ export default function TransactionsPage({
           </div>
 
           {mobileActionTxn && (
-            <div className="lg:hidden fixed inset-0 z-50 flex items-end bg-ink/40" role="dialog" aria-modal="true" aria-label="Transaction actions">
+            <div className="lg:hidden fixed inset-0 z-50 flex items-end bg-[var(--overlay)]" role="dialog" aria-modal="true" aria-label="Transaction actions">
               <button className="absolute inset-0" onClick={() => setMobileActionTxn(null)} aria-label="Close transaction actions" />
-              <div className="relative w-full rounded-t-3xl bg-white/[0.06] p-5 pb-[max(env(safe-area-inset-bottom),24px)]">
+              <div className="relative w-full rounded-t-3xl bg-surface-card border-t border-surface-line p-5 pb-[max(env(safe-area-inset-bottom),24px)]">
                 <div className="w-10 h-1 rounded-full bg-surface-line mx-auto mb-4" />
                 <p className="text-sm font-semibold text-ink mb-3">{mobileActionTxn.description || mobileActionTxn.category || 'Transaction'}</p>
                 <div className="grid grid-cols-2 gap-3">
@@ -358,7 +358,7 @@ export default function TransactionsPage({
           )}
           </>
         )}
-        <div className="px-5 py-3 border-t border-white/[0.12] flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-surface-line flex items-center justify-between">
           <span className="text-xs text-ink-muted">
             Page {page} of {Math.max(1, Math.ceil(total / PAGE_SIZE))}
           </span>
@@ -383,8 +383,8 @@ export default function TransactionsPage({
 
       {/* Delete Confirm Modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white/[0.06] rounded-2xl p-6 shadow-xl max-w-sm w-full">
+        <div className="fixed inset-0 bg-[var(--overlay)] z-50 flex items-center justify-center p-4">
+          <div className="bg-surface-card border border-surface-line rounded-2xl p-6 shadow-2xl max-w-sm w-full">
             <h3 className="text-lg font-bold text-ink mb-2">Delete Transaction?</h3>
             <p className="text-sm text-ink-muted mb-5">This action cannot be undone.</p>
             <div className="flex gap-3">
