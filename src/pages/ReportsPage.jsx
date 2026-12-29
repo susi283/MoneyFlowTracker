@@ -8,9 +8,9 @@ import {
 function StatCard({ label, value, sub, color }) {
   return (
     <div className="card">
-      <p className={`text-sm font-semibold ${color || 'text-slate-500'} mb-1`}>{label}</p>
-      <p className={`text-2xl font-bold ${color || 'text-slate-800'}`}>{value}</p>
-      {sub && <p className="text-xs text-slate-400 mt-1">{sub}</p>}
+      <p className={`text-sm font-semibold ${color || 'text-ink-muted'} mb-1`}>{label}</p>
+      <p className={`text-2xl font-bold ${color || 'text-ink'}`}>{value}</p>
+      {sub && <p className="text-xs text-ink-muted mt-1">{sub}</p>}
     </div>
   );
 }
@@ -68,26 +68,26 @@ export default function ReportsPage({ userId, availableMonths, revision }) {
           ))}
         </select>
       </div>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-expense">{error}</p>}
 
       {/* Key Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Total Income"
-          value={formatCurrency(report.totalIncome)}
-          color="text-emerald-600"
-          sub={incomeDiff !== 0 ? `${incomeDiff > 0 ? '+' : ''}${formatCurrency(incomeDiff)} vs prev month` : 'No previous data'}
+          value={`+${formatCurrency(report.totalIncome)}`}
+          color="text-income"
+          sub={incomeDiff !== 0 ? `${incomeDiff > 0 ? '+' : '−'}${formatCurrency(Math.abs(incomeDiff))} vs prev month` : 'No previous data'}
         />
         <StatCard
           label="Total Expenses"
-          value={formatCurrency(report.totalExpenses)}
-          color="text-red-500"
-          sub={expenseDiff !== 0 ? `${expenseDiff > 0 ? '+' : ''}${formatCurrency(expenseDiff)} vs prev month` : 'No previous data'}
+          value={`−${formatCurrency(report.totalExpenses)}`}
+          color="text-expense"
+          sub={expenseDiff !== 0 ? `${expenseDiff > 0 ? '+' : '−'}${formatCurrency(Math.abs(expenseDiff))} vs prev month` : 'No previous data'}
         />
         <StatCard
           label="Net Cash Flow"
-          value={formatCurrency(netFlow)}
-          color={netFlow >= 0 ? 'text-emerald-600' : 'text-red-500'}
+          value={`${netFlow >= 0 ? '+' : '−'}${formatCurrency(Math.abs(netFlow))}`}
+          color={netFlow >= 0 ? 'text-income' : 'text-expense'}
           sub={netFlow >= 0 ? 'Positive flow 👍' : 'Spent more than earned'}
         />
         <StatCard
@@ -99,10 +99,10 @@ export default function ReportsPage({ userId, availableMonths, revision }) {
 
       {/* Top category callout */}
       {topCategory && (
-        <div className="card bg-violet-50 border-violet-100">
-          <p className="text-sm font-semibold text-violet-600">🏆 Highest Spending Category</p>
-          <p className="text-xl font-bold text-violet-800 mt-1">{topCategory.category}</p>
-          <p className="text-sm text-violet-500 mt-1">{formatCurrency(topCategory.amount)} spent</p>
+        <div className="card bg-brand-soft border-brand-light/40">
+          <p className="text-sm font-semibold text-brand-dark">Highest Spending Category</p>
+          <p className="text-xl font-bold text-ink mt-1">{topCategory.category}</p>
+          <p className="text-sm text-brand-dark mt-1">−{formatCurrency(topCategory.amount)} spent</p>
         </div>
       )}
 
@@ -112,12 +112,12 @@ export default function ReportsPage({ userId, availableMonths, revision }) {
         <div className="space-y-3">
           <div>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium text-emerald-700">Income</span>
-              <span className="font-bold text-emerald-700">{formatCurrency(report.totalIncome)}</span>
+              <span className="font-medium text-income">Income</span>
+              <span className="font-bold text-income">+{formatCurrency(report.totalIncome)}</span>
             </div>
-            <div className="h-4 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-4 bg-white/[0.08] rounded-full overflow-hidden">
               <div
-                className="h-full bg-emerald-400 rounded-full"
+                className="h-full bg-income rounded-full"
                 style={{
                   width: report.totalIncome + report.totalExpenses > 0
                     ? `${(report.totalIncome / (report.totalIncome + report.totalExpenses)) * 100}%`
@@ -128,12 +128,12 @@ export default function ReportsPage({ userId, availableMonths, revision }) {
           </div>
           <div>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium text-red-600">Expenses</span>
-              <span className="font-bold text-red-600">{formatCurrency(report.totalExpenses)}</span>
+              <span className="font-medium text-expense">Expenses</span>
+              <span className="font-bold text-expense">−{formatCurrency(report.totalExpenses)}</span>
             </div>
-            <div className="h-4 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-4 bg-white/[0.08] rounded-full overflow-hidden">
               <div
-                className="h-full bg-red-400 rounded-full"
+                className="h-full bg-expense rounded-full"
                 style={{
                   width: report.totalIncome + report.totalExpenses > 0
                     ? `${(report.totalExpenses / (report.totalIncome + report.totalExpenses)) * 100}%`

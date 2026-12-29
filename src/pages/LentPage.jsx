@@ -22,12 +22,12 @@ export default function LentPage({ userId, ledger, onAddTransaction, revision })
 
   return (
     <div className="space-y-6">
-      <h1 className="page-title">Lent</h1>
+      <h1 className="page-title max-lg:hidden">Lent</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <SummaryCard title="Total Lent" amount={totalLent} color="text-orange-600" />
-        <SummaryCard title="Total Returned" amount={totalReturned} color="text-emerald-600" />
-        <SummaryCard title="Total Outstanding Lent" amount={totalOutstanding} color="text-red-500" />
+        <SummaryCard title="Total Lent" amount={totalLent} color="text-brand" />
+        <SummaryCard title="Total Returned" amount={totalReturned} color="text-income" />
+        <SummaryCard title="Total Outstanding Lent" amount={totalOutstanding} color="text-expense" />
       </div>
 
       <LentBorrowedWidget

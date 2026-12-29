@@ -1,62 +1,106 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { formatCurrency } from '../utils/helpers';
 
-const COLORS = [
-  'bg-blue-500',
-  'bg-emerald-500',
-  'bg-violet-500',
-  'bg-orange-500',
-  'bg-pink-500',
-  'bg-teal-500',
-  'bg-amber-500',
-  'bg-red-500',
-  'bg-indigo-500',
-];
+const COLORS = ['#7c5cff', '#a78bfa', '#c4b5fd', '#ff6f91', '#0f9f7a', '#60a5fa'];
 
 export default function CategoryChart({ data, title }) {
+  const [selected, setSelected] = useState(null);
+
   if (!data || data.length === 0) {
     return (
-      <div className="card">
-        <h3 className="section-title mb-4">{title}</h3>
-        <p className="text-slate-400 text-sm text-center py-8">No data for this period.</p>
-      </div>
+      <>
+        <div className="lg:hidden">
+          <h3 className="section-title mb-4">{title}</h3>
+          <p className="text-ink-muted text-sm text-center py-8">No data for this period.</p>
+        </div>
+        <div className="hidden lg:block card">
+          <h3 className="section-title mb-4">{title}</h3>
+          <p className="text-ink-muted text-sm text-center py-8">No data for this period.</p>
+        </div>
+      </>
     );
   }
 
   const total = data.reduce((s, d) => s + d.amount, 0);
-  const max = Math.max(...data.map((d) => d.amount));
+  const selectedItem = selected !== null ? data[selected] : null;
+  const selectedPercent = selectedItem && total > 0 ? Math.round((selectedItem.amount / total) * 100) : 0;
 
   return (
-    <div className="card">
-      <h3 className="section-title mb-1">{title}</h3>
-      <p className="text-sm text-slate-400 mb-5">Total: {formatCurrency(total)}</p>
+    <section className="card overflow-hidden">
+      {title && <h3 className="section-title mb-4">{title}</h3>}
+      <div className="flex flex-col items-center">
+        <div className="relative w-[220px] h-[220px]">
+          <svg viewBox="0 0 220 220" className="w-full h-full -rotate-90" role="img" aria-label="Expense categories donut chart">
+            <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="34" />
+            {data.map((item, index) => {
+              const pct = total > 0 ? (item.amount / total) * 100 : 0;
+              const dashOffset = data
+                .slice(0, index)
+                .reduce((sum, slice) => sum + (total > 0 ? (slice.amount / total) * 100 : 0), 0);
+              return (
+                <circle
+                  key={item.category}
+                  cx="110"
+                  cy="110"
+                  r="78"
+                  fill="none"
+                  stroke={COLORS[index % COLORS.length]}
+                  strokeWidth={selected === index ? 38 : 34}
+                  pathLength="100"
+                  strokeDasharray={`${Math.max(pct - 1, 0)} ${100 - Math.max(pct - 1, 0)}`}
+                  strokeDashoffset={-dashOffset}
+                  strokeLinecap="butt"
+                  className="cursor-pointer transition-all duration-200"
+                  onMouseEnter={() => setSelected(index)}
+                  onMouseLeave={() => setSelected(null)}
+                  onClick={() => setSelected(selected === index ? null : index)}
+                  role="button"
+                  tabIndex="0"
+                  aria-label={`${item.category}, ${formatCurrency(item.amount)}`}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') setSelected(selected === index ? null : index);
+                  }}
+                >
+                  <title>{item.category}: {formatCurrency(item.amount)}</title>
+                </circle>
+              );
+            })}
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            {selectedItem ? (
+              <>
+                <span className="text-xs text-ink-muted max-w-[120px] truncate">{selectedItem.category}</span>
+                <strong className="text-2xl">{formatCurrency(selectedItem.amount)}</strong>
+                <span className="text-xs text-brand-light">{selectedPercent}% spend</span>
+              </>
+            ) : (
+              <>
+                <span className="text-xs text-ink-muted">Total spent</span>
+                <strong className="text-2xl">{formatCurrency(total)}</strong>
+              </>
+            )}
+          </div>
+        </div>
 
-      <div className="space-y-3">
-        {data.map((item, i) => {
-          const pct = total > 0 ? Math.round((item.amount / total) * 100) : 0;
-          const barPct = max > 0 ? (item.amount / max) * 100 : 0;
-          return (
-            <div key={item.category}>
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-2">
-                  <div className={`w-2.5 h-2.5 rounded-full ${COLORS[i % COLORS.length]}`} />
-                  <span className="text-sm font-medium text-slate-700">{item.category}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-400 font-medium">{pct}%</span>
-                  <span className="text-sm font-bold text-slate-800">{formatCurrency(item.amount)}</span>
-                </div>
-              </div>
-              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${COLORS[i % COLORS.length]}`}
-                  style={{ width: `${barPct}%` }}
-                />
-              </div>
-            </div>
-          );
-        })}
+        <div className="w-full mt-5 grid grid-cols-2 gap-2">
+          {data.slice(0, 6).map((item, index) => (
+            <button
+              key={item.category}
+              type="button"
+              onClick={() => setSelected(selected === index ? null : index)}
+              className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition-colors ${
+                selected === index ? 'bg-white/[0.12]' : 'hover:bg-white/[0.06]'
+              }`}
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: COLORS[index % COLORS.length] }} />
+                <span className="truncate text-ink-muted">{item.category}</span>
+              </span>
+              <strong className="flex-shrink-0">{total > 0 ? Math.round((item.amount / total) * 100) : 0}%</strong>
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

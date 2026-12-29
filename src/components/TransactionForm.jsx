@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CalendarDays } from 'lucide-react';
 import { getTodayStr } from '../utils/helpers';
 
 const TRANSACTION_TYPES = [
@@ -33,6 +34,13 @@ export default function TransactionForm({ categories, onSubmit, onCancel, initia
   const expenseCats = categories?.expense || [];
   const incomeCats = categories?.income || [];
   const catList = isIncome ? incomeCats : expenseCats;
+  const mobileTypes = TRANSACTION_TYPES.slice(0, 4);
+  const dateLabel = form.date === getTodayStr()
+    ? 'Today'
+    : new Date(`${form.date}T00:00:00`).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+    });
 
   function update(field, value) {
     setForm((prev) => {
@@ -83,14 +91,147 @@ export default function TransactionForm({ categories, onSubmit, onCancel, initia
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {errors.length > 0 && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
+        <div className="p-3 bg-expense-soft border border-expense-soft rounded-xl">
           {errors.map((e, i) => (
-            <p key={i} className="text-sm text-red-600">{e}</p>
+            <p key={i} className="text-sm text-expense">{e}</p>
           ))}
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="lg:hidden space-y-5">
+        {initial && onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-[44px] text-sm font-semibold text-ink-muted"
+          >
+            Cancel edit
+          </button>
+        )}
+
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-white/[0.08]" role="radiogroup" aria-label="Transaction type">
+          {mobileTypes.map((type) => (
+            <button
+              key={type.value}
+              type="button"
+              role="radio"
+              aria-checked={form.type === type.value}
+              onClick={() => update('type', type.value)}
+              className={`min-h-[44px] px-1 rounded-xl text-xs font-semibold transition-colors ${
+                form.type === type.value ? 'bg-white/[0.06] text-brand shadow-sm' : 'text-ink-muted'
+              }`}
+            >
+              {type.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="text-center pt-2">
+          <label htmlFor="mobile-amount" className="sr-only">Amount</label>
+          <div className="inline-flex items-center gap-2 border-b-2 border-brand pb-2">
+            <span className="text-[52px] leading-none font-bold text-brand">₹</span>
+            <input
+              id="mobile-amount"
+              type="number"
+              inputMode="decimal"
+              min="0.01"
+              step="0.01"
+              className="w-44 bg-transparent text-[52px] leading-none font-bold text-ink text-center outline-none placeholder:text-ink-muted/50"
+              placeholder="0"
+              value={form.amount}
+              onChange={(e) => update('amount', e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="mobile-note" className="label">Note</label>
+          <input
+            id="mobile-note"
+            type="text"
+            className="input-field h-[52px]"
+            placeholder="What was this for?"
+            value={form.description}
+            onChange={(e) => update('description', e.target.value)}
+          />
+        </div>
+
+        {needsPerson && (
+          <div>
+            <label htmlFor="mobile-person" className="label">Person name</label>
+            <input
+              id="mobile-person"
+              type="text"
+              className="input-field h-[52px]"
+              placeholder="e.g. Rahul, Priya..."
+              value={form.person}
+              onChange={(e) => update('person', e.target.value)}
+            />
+          </div>
+        )}
+
+        <fieldset>
+          <legend className="label">Category</legend>
+          <div className="flex flex-wrap gap-2">
+            {catList.map((category) => (
+              <button
+                key={category}
+                type="button"
+                onClick={() => update('category', category)}
+                className={`min-h-[44px] px-4 rounded-full text-sm font-medium border transition-colors ${
+                  form.category === category
+                    ? 'bg-brand-soft border-brand text-brand-dark'
+                    : 'bg-white/[0.06] border-white/[0.12] text-ink-muted'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="label">Paid with</legend>
+          <div className="flex flex-wrap gap-2">
+            {PAYMENT_METHODS.slice(0, 3).map((method) => (
+              <button
+                key={method}
+                type="button"
+                onClick={() => update('paymentMethod', method)}
+                className={`min-h-[44px] px-5 rounded-full text-sm font-semibold border transition-colors ${
+                  form.paymentMethod === method
+                    ? 'bg-brand text-white border-brand'
+                    : 'bg-white/[0.06] border-white/[0.12] text-ink-muted'
+                }`}
+              >
+                {method}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="sticky bottom-0 -mx-5 px-5 py-4 bg-white/[0.06] border-t border-white/[0.12] pb-[max(env(safe-area-inset-bottom),16px)]">
+          <div className="flex flex-col gap-2">
+            <label className="relative min-h-[44px] w-full px-4 rounded-xl border border-white/[0.12] flex items-center gap-2 text-sm font-semibold text-ink">
+              <CalendarDays size={18} className="text-brand" />
+              {dateLabel}
+              <input
+                type="date"
+                aria-label="Transaction date"
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                value={form.date}
+                onChange={(e) => update('date', e.target.value)}
+                max={getTodayStr()}
+              />
+            </label>
+            <button type="submit" className="btn-primary w-full h-14" disabled={submitting}>
+              {submitting ? 'Saving...' : `Save ${form.type}`}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Type */}
         <div className="sm:col-span-2">
           <label className="label">Transaction Type</label>
@@ -164,7 +305,7 @@ export default function TransactionForm({ categories, onSubmit, onCancel, initia
         {needsPerson && (
           <div className="sm:col-span-2">
             <label className="label">
-              Person Name <span className="text-red-400">*</span>
+              Person Name <span className="text-expense">*</span>
             </label>
             <input
               type="text"
@@ -189,7 +330,7 @@ export default function TransactionForm({ categories, onSubmit, onCancel, initia
         </div>
       </div>
 
-      <div className="flex gap-3 pt-2">
+      <div className="hidden lg:flex gap-3 pt-2">
         <button type="submit" className="btn-primary" disabled={submitting}>
           {submitting ? 'Saving...' : initial ? 'Update Transaction' : 'Add Transaction'}
         </button>

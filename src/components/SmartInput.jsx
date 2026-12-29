@@ -95,36 +95,33 @@ export default function SmartInput({ onAdd, categories }) {
   }
 
   const examples = [
-    'I spent 200 on food',
-    'Got 500 from dad',
-    'Gave Rahul 1000',
-    'Rahul returned 500',
-    'Paid 300 for bus',
+    'Lunch 180',
+    'Metro 500',
+    'Salary 50000',
   ];
 
   return (
-    <div className="card">
-      <div className="flex items-center gap-2 mb-4">
-        <Edit3 size={20} className="text-blue-600" />
+    <div className="card max-lg:bg-transparent max-lg:border-0 max-lg:shadow-none max-lg:p-0">
+      <div className="hidden lg:flex items-center gap-2 mb-4">
+        <Edit3 size={20} className="text-brand" />
         <h2 className="section-title">Add Transaction</h2>
       </div>
-      <p className="text-sm text-slate-500 mb-4">
-        Type naturally, e.g. <span className="italic">"I spent 200 on food"</span> or use the manual form below.
-      </p>
+
 
       {/* Natural Input Form */}
-      <form onSubmit={handleSubmit} className="flex gap-3">
+      <form onSubmit={handleSubmit} className="flex gap-2 lg:gap-3">
         <input
           type="text"
-          className="input-field flex-1 text-base"
-          placeholder="I spent 200 on food..."
+          className="input-field flex-1 text-base max-lg:h-14 max-lg:min-w-0"
+          placeholder="Try “Lunch 250 at Swiggy”"
           value={text}
           onChange={(e) => { setText(e.target.value); setStatus(null); }}
           disabled={loading || status === 'preview' || status === 'asking'}
         />
         <button
           type="submit"
-          className="btn-primary flex items-center gap-2 whitespace-nowrap"
+          className="btn-primary flex items-center justify-center gap-2 whitespace-nowrap max-lg:w-11 max-lg:h-11 max-lg:p-0"
+          aria-label="Parse transaction"
           disabled={loading || !text.trim() || status === 'preview' || status === 'asking'}
         >
           {loading
@@ -141,7 +138,7 @@ export default function SmartInput({ onAdd, categories }) {
           <button
             key={ex}
             onClick={() => { setText(ex); setStatus(null); }}
-            className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full transition-colors"
+            className="text-xs bg-white/[0.08] hover:bg-surface-line text-ink-muted px-3 py-1.5 rounded-full transition-colors"
           >
             {ex}
           </button>
@@ -150,10 +147,10 @@ export default function SmartInput({ onAdd, categories }) {
 
       {/* Clarification prompt */}
       {status === 'asking' && (
-        <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+        <div className="mt-4 p-4 bg-brand-soft border border-brand-light/40 rounded-xl">
           <div className="flex items-center gap-2 mb-3">
-            <AlertCircle size={18} className="text-amber-500" />
-            <p className="text-sm font-semibold text-amber-700">{message}</p>
+            <AlertCircle size={18} className="text-brand-dark" />
+            <p className="text-sm font-semibold text-brand-dark">{message}</p>
           </div>
           <form onSubmit={handleClarificationSubmit} className="flex gap-2">
             <input
@@ -172,34 +169,34 @@ export default function SmartInput({ onAdd, categories }) {
 
       {/* Preview parsed transaction */}
       {status === 'preview' && parsed && (
-        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-xl">
-          <p className="text-sm font-semibold text-blue-700 mb-3">Confirm this transaction:</p>
+        <div className="mt-4 p-4 bg-brand-soft border border-brand-light/40 rounded-xl">
+          <p className="text-sm font-semibold text-brand-dark mb-3">Confirm this transaction:</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
             <div>
-              <p className="text-xs text-blue-500 font-medium">Type</p>
-              <p className="text-sm font-bold text-blue-800">{getTypeLabel(parsed.type)}</p>
+              <p className="text-xs text-brand-dark font-medium">Type</p>
+              <p className="text-sm font-bold text-brand-dark">{getTypeLabel(parsed.type)}</p>
             </div>
             <div>
-              <p className="text-xs text-blue-500 font-medium">Amount</p>
-              <p className="text-sm font-bold text-blue-800">₹{parsed.amount}</p>
+              <p className="text-xs text-brand-dark font-medium">Amount</p>
+              <p className="text-sm font-bold text-brand-dark">₹{parsed.amount}</p>
             </div>
             <div>
-              <p className="text-xs text-blue-500 font-medium">Category</p>
-              <p className="text-sm font-bold text-blue-800">{parsed.category}</p>
+              <p className="text-xs text-brand-dark font-medium">Category</p>
+              <p className="text-sm font-bold text-brand-dark">{parsed.category}</p>
             </div>
             <div>
-              <p className="text-xs text-blue-500 font-medium">Description</p>
-              <p className="text-sm font-bold text-blue-800">{parsed.description || '—'}</p>
+              <p className="text-xs text-brand-dark font-medium">Description</p>
+              <p className="text-sm font-bold text-brand-dark">{parsed.description || '—'}</p>
             </div>
             {parsed.person && (
               <div>
-                <p className="text-xs text-blue-500 font-medium">Person</p>
-                <p className="text-sm font-bold text-blue-800">{parsed.person}</p>
+                <p className="text-xs text-brand-dark font-medium">Person</p>
+                <p className="text-sm font-bold text-brand-dark">{parsed.person}</p>
               </div>
             )}
             <div>
-              <p className="text-xs text-blue-500 font-medium">Date</p>
-              <p className="text-sm font-bold text-blue-800">{parsed.date}</p>
+              <p className="text-xs text-brand-dark font-medium">Date</p>
+              <p className="text-sm font-bold text-brand-dark">{parsed.date}</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -214,25 +211,25 @@ export default function SmartInput({ onAdd, categories }) {
 
       {/* Success */}
       {status === 'success' && (
-        <div className="mt-4 flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-xl">
-          <CheckCircle2 size={18} className="text-green-500" />
-          <p className="text-sm font-semibold text-green-700">{message}</p>
+        <div className="mt-4 flex items-center gap-2 p-3 bg-income-soft border border-income-soft rounded-xl">
+          <CheckCircle2 size={18} className="text-income" />
+          <p className="text-sm font-semibold text-income">{message}</p>
         </div>
       )}
 
       {/* Error */}
       {status === 'error' && (
-        <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl">
-          <AlertCircle size={18} className="text-red-500" />
-          <p className="text-sm font-semibold text-red-700">{message}</p>
+        <div className="mt-4 flex items-center gap-2 p-3 bg-expense-soft border border-expense-soft rounded-xl">
+          <AlertCircle size={18} className="text-expense" />
+          <p className="text-sm font-semibold text-expense">{message}</p>
         </div>
       )}
 
       {/* Manual form toggle */}
-      <div className="mt-5 pt-4 border-t border-slate-100">
+      <div className="mt-5 pt-4 border-t border-white/[0.12]">
         <button
           onClick={() => setShowManual(!showManual)}
-          className="text-sm text-blue-600 hover:underline font-medium"
+          className="text-sm text-brand hover:underline font-medium"
         >
           {showManual ? 'Hide manual form' : 'Or use manual form →'}
         </button>

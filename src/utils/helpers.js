@@ -96,27 +96,27 @@ export function getTypeLabel(type) {
 // Get type color classes
 export function getTypeColor(type) {
   const colors = {
-    income: 'text-green-600',
-    expense: 'text-red-500',
-    lent: 'text-orange-500',
-    borrowed: 'text-blue-500',
-    lent_returned: 'text-green-500',
-    borrowed_repaid: 'text-purple-500',
+    income: 'text-income',
+    expense: 'text-expense',
+    lent: 'text-brand',
+    borrowed: 'text-brand',
+    lent_returned: 'text-income',
+    borrowed_repaid: 'text-expense',
   };
-  return colors[type] || 'text-gray-600';
+  return colors[type] || 'text-ink-muted';
 }
 
 // Get type badge bg color
 export function getTypeBadgeClass(type) {
   const colors = {
-    income: 'bg-green-100 text-green-700',
-    expense: 'bg-red-100 text-red-700',
-    lent: 'bg-orange-100 text-orange-700',
-    borrowed: 'bg-blue-100 text-blue-700',
-    lent_returned: 'bg-emerald-100 text-emerald-700',
-    borrowed_repaid: 'bg-purple-100 text-purple-700',
+    income: 'bg-income-soft text-income',
+    expense: 'bg-expense-soft text-expense',
+    lent: 'bg-brand-soft text-brand-dark',
+    borrowed: 'bg-brand-soft text-brand-dark',
+    lent_returned: 'bg-income-soft text-income',
+    borrowed_repaid: 'bg-expense-soft text-expense',
   };
-  return colors[type] || 'bg-gray-100 text-gray-700';
+  return colors[type] || 'bg-surface-track text-ink-muted';
 }
 
 // Check if amount sign should be positive or negative for balance

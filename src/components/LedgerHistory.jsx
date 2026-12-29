@@ -55,14 +55,14 @@ export default function LedgerHistory({ userId, types, revision, title }) {
     <section className="card">
       <div className="flex items-center justify-between mb-2">
         <h2 className="section-title">{title}</h2>
-        <span className="text-xs text-slate-400">{total} transaction{total === 1 ? '' : 's'}</span>
+        <span className="text-xs text-ink-muted">{total} transaction{total === 1 ? '' : 's'}</span>
       </div>
       {error ? (
-        <p className="py-6 text-center text-sm text-red-500">{error}</p>
+        <p className="py-6 text-center text-sm text-expense">{error}</p>
       ) : loading && rows.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">Loading history...</p>
+        <p className="py-6 text-center text-sm text-ink-muted">Loading history...</p>
       ) : rows.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">No transactions yet.</p>
+        <p className="py-6 text-center text-sm text-ink-muted">No transactions yet.</p>
       ) : (
         <div>
           {rows.map((transaction) => (
@@ -70,8 +70,8 @@ export default function LedgerHistory({ userId, types, revision, title }) {
           ))}
         </div>
       )}
-      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-        <span className="text-xs text-slate-400">Page {page} of {pageCount}</span>
+      <div className="mt-3 flex items-center justify-between border-t border-white/[0.12] pt-3">
+        <span className="text-xs text-ink-muted">Page {page} of {pageCount}</span>
         <div className="flex gap-2">
           <button
             type="button"

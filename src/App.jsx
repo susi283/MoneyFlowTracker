@@ -1,6 +1,18 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Menu, LogOut, User } from 'lucide-react';
-import Sidebar from './components/Sidebar';
+import {
+  BarChart3,
+  ChevronRight,
+  HandCoins,
+  Home,
+  LogOut,
+  Plus,
+  Settings,
+  Tag,
+  User,
+  X,
+  ListChecks,
+  Wallet,
+} from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import AuthPage from './pages/AuthPage';
 import IntroPage from './pages/IntroPage';
@@ -17,7 +29,7 @@ const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const EMPTY_CATEGORIES = { expense: [], income: [] };
-const DEMO_MODE = false;
+const DEMO_MODE = true;
 
 function isPasswordRecoveryRedirect() {
   const searchParams = new URLSearchParams(window.location.search);
@@ -38,7 +50,14 @@ export default function App() {
   const [passwordRecovery, setPasswordRecovery] = useState(() => !DEMO_MODE && isPasswordRecoveryRedirect());
   const [showIntro, setShowIntro] = useState(() => !DEMO_MODE && Boolean(supabase) && !isPasswordRecoveryRedirect());
   const [activePage, setActivePage] = useState('dashboard');
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [loanView, setLoanView] = useState('lent');
+  const [mobileDate] = useState(() => new Date().toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }));
   const [signOutError, setSignOutError] = useState('');
   const [categoryState, setCategoryState] = useState({ userId: null, categories: EMPTY_CATEGORIES });
   const [categoryErrorState, setCategoryErrorState] = useState({ userId: null, message: '' });
@@ -134,7 +153,7 @@ export default function App() {
     resetTransactions,
   } = useTransactions(userId);
 
-  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const closeAccount = useCallback(() => setAccountOpen(false), []);
   const refreshCategories = useCallback(
     (updated) => {
       categoryVersionRef.current += 1;
@@ -144,7 +163,7 @@ export default function App() {
   );
 
   if (authLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-400">Loading...</div>;
+    return <div className="min-h-screen flex items-center justify-center bg-surface-bg text-ink-muted">Loading...</div>;
   }
 
   if (passwordRecovery) {
@@ -171,13 +190,40 @@ export default function App() {
   function renderPage() {
     switch (activePage) {
       case 'dashboard':
-        return <Dashboard key={userId} transactions={transactions} metricsRows={metricsRows} availableMonths={availableMonths} summary={summary} ledger={ledger} onAdd={addTransaction} onReset={resetTransactions} categories={categories} loadError={transactionLoadError} />;
+        return <Dashboard key={userId} transactions={transactions} metricsRows={metricsRows} availableMonths={availableMonths} summary={summary} ledger={ledger} onAdd={addTransaction} onNavigate={setActivePage} categories={categories} loadError={transactionLoadError} />;
       case 'transactions':
         return <TransactionsPage key={userId} userId={userId} availableMonths={availableMonths} revision={revision} onAdd={addTransaction} onUpdate={updateTransaction} onDelete={deleteTransaction} categories={categories} />;
       case 'lent':
         return <LentPage key={userId} userId={userId} ledger={ledger} onAddTransaction={addTransaction} revision={revision} />;
       case 'borrowed':
         return <BorrowedPage key={userId} userId={userId} ledger={ledger} onAddTransaction={addTransaction} revision={revision} />;
+      case 'loans':
+        return (
+          <div className="space-y-4">
+            <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white/[0.08]" role="tablist" aria-label="Loan type">
+              {[
+                ['lent', 'Lent'],
+                ['borrowed', 'Borrowed'],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={loanView === value}
+                  onClick={() => setLoanView(value)}
+                  className={`h-11 rounded-xl text-sm font-semibold transition-colors ${
+                    loanView === value ? 'bg-white/[0.06] text-brand shadow-sm' : 'text-ink-muted'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {loanView === 'lent'
+              ? <LentPage key={`${userId}-lent`} userId={userId} ledger={ledger} onAddTransaction={addTransaction} revision={revision} />
+              : <BorrowedPage key={`${userId}-borrowed`} userId={userId} ledger={ledger} onAddTransaction={addTransaction} revision={revision} />}
+          </div>
+        );
       case 'reports':
         return <ReportsPage key={userId} userId={userId} availableMonths={availableMonths} revision={revision} />;
       case 'categories':
@@ -189,45 +235,182 @@ export default function App() {
     }
   }
 
-  return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
-      <Sidebar activePage={activePage} onNavigate={setActivePage} mobileOpen={mobileOpen} onMobileClose={closeMobile} />
+  const desktopNav = [
+    { id: 'dashboard', label: 'Dashboard', icon: Home },
+    { id: 'transactions', label: 'Transactions', icon: ListChecks },
+    { id: 'lent', label: 'Lent', icon: HandCoins },
+    { id: 'borrowed', label: 'Borrowed', icon: Wallet },
+    { id: 'reports', label: 'Reports', icon: BarChart3 },
+    { id: 'categories', label: 'Categories', icon: Tag },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ];
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="lg:hidden flex items-center gap-3 px-4 py-3 bg-white border-b border-slate-100">
-          <button onClick={() => setMobileOpen(true)} className="p-2 rounded-xl hover:bg-slate-100 transition-colors">
-            <Menu size={22} className="text-slate-700" />
+  const mobileTabs = [
+    { id: 'dashboard', label: 'Dashboard', icon: Home },
+    { id: 'transactions', label: 'Transactions', icon: ListChecks },
+    { id: 'lent', label: 'Lent', icon: HandCoins },
+    { id: 'borrowed', label: 'Borrowed', icon: Wallet },
+  ];
+
+  return (
+    <div className="h-screen overflow-hidden bg-surface-bg text-white">
+      <div className="h-full flex flex-col min-w-0 overflow-hidden">
+        <header className="lg:hidden flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),12px)] pb-3 bg-surface-bg">
+          <div>
+            <p className="text-xs text-ink-muted">{mobileDate}</p>
+            <h1 className="text-xl font-bold text-ink mt-0.5">Money Tracker</h1>
+          </div>
+          <button
+            onClick={() => setAccountOpen(true)}
+            className="w-11 h-11 rounded-full bg-brand-soft text-brand-dark flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            aria-label="Open More menu"
+          >
+            <User size={20} />
           </button>
-          <span className="font-bold text-slate-800 text-base">Money Tracker</span>
         </header>
 
-        <div className={`bg-white border-b border-slate-100 px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-3 ${DEMO_MODE ? 'justify-between' : 'justify-end'}`}>
-          {DEMO_MODE && (
-            <span className="text-xs text-amber-700">
-              Demo mode: changes are saved only in this browser.
+        <header className="hidden lg:flex items-center justify-between gap-5 px-8 pt-5 pb-3">
+          <button
+            type="button"
+            onClick={() => setActivePage('dashboard')}
+            className="flex items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <span className="w-10 h-10 rounded-2xl bg-brand/90 flex items-center justify-center shadow-lg shadow-brand/20">
+              <Wallet size={20} />
             </span>
-          )}
-          <span className="text-xs text-slate-500 flex items-center gap-1.5">
-            <User size={14} /> {user.email}
-          </span>
-          {!DEMO_MODE && (
-            <button onClick={signOut} className="text-xs font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1.5">
-              <LogOut size={14} /> Sign out
-            </button>
-          )}
-        </div>
-        {signOutError && <p role="alert" className="px-4 py-2 text-right text-xs text-red-600">{signOutError}</p>}
+            <span className="font-bold text-lg">Money Tracker</span>
+          </button>
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto">
-            <Suspense fallback={<div className="flex items-center justify-center h-40"><div className="text-slate-400 text-sm">Loading...</div></div>}>
+          <nav
+            className="flex items-center gap-1 rounded-full border border-white/[0.12] bg-white/[0.06] p-1.5 backdrop-blur-xl"
+            aria-label="Primary navigation"
+          >
+            {desktopNav.map(({ id, label, icon: Icon }) => {
+              const active = activePage === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActivePage(id)}
+                  className={`relative h-10 rounded-full flex items-center justify-center gap-2 px-3 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    active
+                      ? 'bg-brand text-white shadow-lg shadow-brand/20 px-4'
+                      : 'text-ink-muted hover:text-white hover:bg-white/[0.08] w-10'
+                  }`}
+                  title={!active ? label : undefined}
+                  aria-label={label}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <Icon size={18} />
+                  {active && <span className="font-semibold">{label}</span>}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {DEMO_MODE && <span className="text-xs text-ink-muted hidden xl:block">Demo mode</span>}
+            <span className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] flex items-center justify-center" title={user.email}>
+              <User size={17} />
+            </span>
+            {!DEMO_MODE && (
+              <button onClick={signOut} className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-expense hover:bg-white/[0.08]" aria-label="Sign out">
+                <LogOut size={17} />
+              </button>
+            )}
+          </div>
+        </header>
+        {signOutError && <p role="alert" className="hidden lg:block px-4 py-2 text-right text-xs text-expense">{signOutError}</p>}
+
+        <main className="flex-1 overflow-y-auto px-4 pt-2 pb-32 sm:px-6 lg:px-8 lg:py-4 lg:pb-6">
+          <div className="max-w-[1180px] mx-auto">
+            <Suspense fallback={<div className="flex items-center justify-center h-40"><div className="text-ink-muted text-sm">Loading...</div></div>}>
               {renderPage()}
             </Suspense>
           </div>
         </main>
       </div>
 
-      <QuickAddButton onAdd={addTransaction} categories={categories} />
+      <nav className="lg:hidden fixed bottom-[max(env(safe-area-inset-bottom),12px)] left-3 right-[84px] z-40 h-[68px] rounded-full border border-white/[0.12] bg-[#17142f]/90 backdrop-blur-xl px-2 shadow-2xl" aria-label="Primary navigation">
+        <div className="h-full grid grid-cols-4 items-center">
+          {mobileTabs.map(({ id, label, icon: Icon }) => {
+            const active = activePage === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActivePage(id)}
+                className={`h-[52px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  active ? 'bg-brand text-white font-bold' : 'text-ink-muted'
+                }`}
+                aria-current={active ? 'page' : undefined}
+                aria-label={label}
+              >
+                <Icon size={21} strokeWidth={active ? 2.5 : 2} />
+                {active && <span className="text-[9px] leading-none">{label}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <button
+        type="button"
+        onClick={() => setQuickAddOpen(true)}
+        className="lg:hidden fixed right-3 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 w-[60px] h-[60px] rounded-full bg-[#ff6f91] text-white border-4 border-surface-bg shadow-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        aria-label="Add transaction"
+      >
+        <Plus size={28} strokeWidth={2.5} />
+      </button>
+
+      {accountOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex items-end bg-ink/40" role="dialog" aria-modal="true" aria-label="More menu">
+          <button className="absolute inset-0" onClick={closeAccount} aria-label="Close More menu" />
+          <div className="relative w-full rounded-t-[26px] border-t border-white/[0.12] bg-[#17142f]/95 backdrop-blur-2xl p-5 pb-[max(env(safe-area-inset-bottom),24px)] shadow-2xl">
+            <div className="w-10 h-1 rounded-full bg-surface-line mx-auto mb-5" />
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-xs text-ink-muted">Signed in as</p>
+                <p className="text-sm font-semibold text-ink break-all">{user.email}</p>
+              </div>
+              <button onClick={closeAccount} className="w-11 h-11 rounded-full bg-surface-bg flex items-center justify-center" aria-label="Close account menu">
+                <X size={20} />
+              </button>
+            </div>
+            {signOutError && <p role="alert" className="mb-3 text-sm text-expense">{signOutError}</p>}
+            <div className="space-y-1">
+              {[
+                ['reports', 'Reports', BarChart3],
+                ['categories', 'Categories', Tag],
+                ['settings', 'Settings', Settings],
+              ].map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  onClick={() => { setActivePage(id); closeAccount(); }}
+                  className="w-full min-h-[52px] px-3 flex items-center gap-3 rounded-xl text-ink hover:bg-surface-bg"
+                >
+                  <Icon size={20} className="text-brand" />
+                  <span className="flex-1 text-left font-medium">{label}</span>
+                  <ChevronRight size={18} className="text-ink-muted" />
+                </button>
+              ))}
+              {!DEMO_MODE && (
+                <button onClick={signOut} className="w-full min-h-[52px] px-3 flex items-center gap-3 rounded-xl text-expense hover:bg-expense-soft">
+                  <LogOut size={20} />
+                  <span className="flex-1 text-left font-medium">Sign out</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <QuickAddButton
+        onAdd={addTransaction}
+        categories={categories}
+        open={quickAddOpen}
+        onOpenChange={setQuickAddOpen}
+      />
     </div>
   );
 }

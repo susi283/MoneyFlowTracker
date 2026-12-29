@@ -55,7 +55,7 @@ function CategorySection({ title, items, onAdd, onRemove, color }) {
           <Plus size={16} /> {busy ? 'Adding...' : 'Add'}
         </button>
       </form>
-      {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-sm text-expense mt-2">{error}</p>}
     </div>
   );
 }
@@ -98,9 +98,9 @@ export default function CategoriesPage({ userId, categories, loadError, onCatego
   return (
     <div className="space-y-6">
       <h1 className="page-title">Categories</h1>
-      {loadError && <p role="alert" className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">{loadError}</p>}
-      <CategorySection title="Expense Categories" items={cats.expense || []} onAdd={addExpense} onRemove={removeExpense} color="bg-red-50 text-red-700 border-red-200" />
-      <CategorySection title="Income Categories" items={cats.income || []} onAdd={addIncome} onRemove={removeIncome} color="bg-emerald-50 text-emerald-700 border-emerald-200" />
+      {loadError && <p role="alert" className="text-sm text-brand-dark bg-brand-soft border border-brand-light/40 rounded-xl p-3">{loadError}</p>}
+      <CategorySection title="Expense Categories" items={cats.expense || []} onAdd={addExpense} onRemove={removeExpense} color="bg-expense-soft text-expense border-expense-soft" />
+      <CategorySection title="Income Categories" items={cats.income || []} onAdd={addIncome} onRemove={removeIncome} color="bg-income-soft text-income border-income-soft" />
     </div>
   );
 }

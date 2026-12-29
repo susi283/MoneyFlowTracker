@@ -22,12 +22,12 @@ export default function BorrowedPage({ userId, ledger, onAddTransaction, revisio
 
   return (
     <div className="space-y-6">
-      <h1 className="page-title">Borrowed</h1>
+      <h1 className="page-title max-lg:hidden">Borrowed</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <SummaryCard title="Total Borrowed" amount={totalBorrowed} color="text-blue-600" />
-        <SummaryCard title="Total Repaid" amount={totalRepaid} color="text-emerald-600" />
-        <SummaryCard title="Total Outstanding Borrowed" amount={totalOutstanding} color="text-red-500" />
+        <SummaryCard title="Total Borrowed" amount={totalBorrowed} color="text-brand" />
+        <SummaryCard title="Total Repaid" amount={totalRepaid} color="text-income" />
+        <SummaryCard title="Total Outstanding Borrowed" amount={totalOutstanding} color="text-expense" />
       </div>
 
       <LentBorrowedWidget
