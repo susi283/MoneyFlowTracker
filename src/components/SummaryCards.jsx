@@ -44,7 +44,7 @@ export default function SummaryCards({ summary, transactions = [] }) {
   const area = `${line} L ${coordinates.at(-1).x} ${chartHeight} L ${coordinates[0].x} ${chartHeight} Z`;
 
   return (
-    <section className="card relative overflow-hidden min-h-[250px] p-5 lg:p-6">
+    <section className="card relative overflow-hidden min-h-[220px] p-5 lg:p-6">
       <div className="relative z-10">
         <p className="text-sm font-medium text-ink-muted">Current balance</p>
         <p className="text-4xl lg:text-[44px] leading-tight font-bold mt-2 tracking-tight">
@@ -61,7 +61,7 @@ export default function SummaryCards({ summary, transactions = [] }) {
       </div>
 
       <svg
-        className="mt-2 w-full h-[150px]"
+        className="absolute bottom-0 left-5 right-5 w-[calc(100%-2.5rem)] h-[120px]"
         viewBox={`0 0 ${chartWidth} ${chartHeight}`}
         role="img"
         aria-label="Balance chart"

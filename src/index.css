@@ -592,3 +592,40 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Final theme contrast guards. These win over utility fallbacks and inherited opacity. */
+:root[data-theme='light'] .page-title,
+:root[data-theme='light'] .section-title,
+:root[data-theme='light'] .text-ink {
+  color: #202522 !important;
+}
+
+:root[data-theme='light'] .text-ink-muted {
+  color: #68736B !important;
+}
+
+:root[data-theme='light'] .card,
+:root[data-theme='light'] .card h1,
+:root[data-theme='light'] .card h2,
+:root[data-theme='light'] .card h3,
+:root[data-theme='light'] .card strong {
+  opacity: 1;
+  color: #202522;
+}
+
+:root[data-theme='light'] .card .text-ink-muted,
+:root[data-theme='light'] .card p.text-ink-muted {
+  color: #68736B;
+}
+
+:root[data-theme='light'] .btn-primary:not(:disabled) {
+  opacity: 1;
+  background: #526B38;
+  color: #FFFFFF;
+  border: 1px solid #526B38;
+}
+
+:root[data-theme='light'] .btn-primary:not(:disabled):hover {
+  background: #445A2F;
+  color: #FFFFFF;
+}

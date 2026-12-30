@@ -377,7 +377,7 @@ export default function App() {
       <button
         type="button"
         onClick={() => setQuickAddOpen(true)}
-        className="lg:hidden fixed right-3 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 w-[60px] h-[60px] rounded-full bg-accent text-[#202522] border-4 border-surface-bg shadow-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="lg:hidden fixed right-3 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 w-[60px] h-[60px] rounded-full bg-accent text-[var(--sidebar)] border-4 border-surface-bg shadow-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Add transaction"
       >
         <Plus size={28} strokeWidth={2.5} />

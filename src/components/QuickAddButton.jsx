@@ -34,7 +34,7 @@ function QuickAddButton({ onAdd, categories, open: controlledOpen, onOpenChange 
       <button
         id="quick-add-btn"
         onClick={() => { setOpen(true); setSuccess(''); setError(''); }}
-        className="hidden lg:flex fixed bottom-6 right-6 z-40 w-14 h-14 bg-accent hover:brightness-105 text-[var(--sidebar)] rounded-full shadow-lg items-center justify-center transition-colors"
+        className="hidden lg:flex fixed bottom-6 right-6 z-40 w-14 h-14 bg-accent hover:bg-[#B4DB78] text-[#202522] border-2 border-[#526B38]/20 rounded-full shadow-lg items-center justify-center transition-colors"
         title="Quick Add Transaction"
         aria-label="Quick add transaction"
       >

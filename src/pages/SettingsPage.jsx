@@ -123,7 +123,6 @@ export default function SettingsPage({ onResetData, theme, onToggleTheme }) {
         <ul className="text-sm text-brand-dark space-y-1 list-disc list-inside">
           <li>Data is stored securely in the Supabase cloud database</li>
           <li>Authentication and Row Level Security isolate each user's data</li>
-          <li>Parser in <code className="bg-brand-soft px-1 rounded">parserService.js</code> can be replaced with AI API</li>
           <li>Balance is always calculated from transactions — never stored separately</li>
         </ul>
       </div>
